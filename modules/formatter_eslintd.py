@@ -1,4 +1,4 @@
-from distutils.version import LooseVersion
+import re
 
 import sublime
 
@@ -37,7 +37,13 @@ class EslintdFormatter(Module):
         version = version.strip().split(' ')[-1]
         log.debug('Eslint version: %s', version)
 
-        return cmd, LooseVersion(version) < LooseVersion('v8.57.0')
+        match = re.match(r"^v?(\d+)\.(\d+)\.(\d+)", version)
+        if not match:
+            log.debug("Unable to parse ESLint version: %s", version)
+            return None, None
+
+        version_tuple = tuple(map(int, match.groups()))
+        return cmd, version_tuple < (8, 57, 0)
 
     def remove_deprecated_flag_and_next(self, cmd):
         for flag in ['--resolve-plugins-relative-to', '--rulesdir', '--ext']:
